@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; style-src file:; font-src file:">
+<title>Agent Lobby</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wall">
+  <div class="window" id="window"></div>
+  <div class="shelf" id="shelf"></div>
+  <div class="board">
+    <h1>Phòng làm việc</h1>
+    <p id="tally" role="status"></p>
+  </div>
+  <div class="arsenal">
+    <div id="tools" role="group" aria-label="Đồ nghề của sếp"></div>
+    <div class="boss" id="boss"></div>
+    <p class="boss-plate" id="boss-name"></p>
+    <p id="boss-say" hidden></p>
+  </div>
+  <div class="plant" id="plant"></div>
+  <div class="corner">
+    <time id="clock"></time>
+    <button class="btn quiet" id="setup" data-ico="gear">Cài đặt</button>
+    <button class="btn quiet" id="quit" data-ico="power" title="Dừng hẳn, không thông báo nữa. Tự bật lại ở lần đăng nhập sau.">Tắt hẳn</button>
+    <button class="btn solid" id="hide" data-ico="hide" title="Ẩn phòng, vẫn chạy ngầm và báo khi có người làm xong">Ẩn</button>
+  </div>
+</header>
+<main>
+  <section class="floor" aria-label="Chỗ ngồi"><p class="move-hint" id="move-hint" hidden><span id="s-move" role="status"></span> <button class="link" id="s-move-stop">Thôi, giữ chỗ cũ</button></p><div class="room" id="room"><div class="pantry" id="pantry" aria-hidden="true"></div><div class="copier" id="copier" aria-hidden="true"></div><div class="desks" id="desks"></div></div></section>
+  <aside class="sheet" id="talk" hidden aria-label="Trao đổi với nhân viên">
+    <div class="badge">
+      <svg class="face" id="face" viewBox="64 4 72 72" aria-hidden="true"></svg>
+      <div class="who"><h2 id="t-name"></h2><p id="t-title"></p><p class="meta" id="t-meta"></p><p class="meta" id="t-model-row"><label for="t-model">Model</label> <select id="t-model"></select></p><button class="link" id="rename">Đổi tên, đổi chỗ</button></div>
+      <button class="btn quiet" id="close" data-ico="close" aria-label="Đóng">Đóng</button>
+    </div>
+    <div class="log" id="log" tabindex="0" aria-label="Hội thoại"></div>
+    <div class="acts" id="acts">
+      <button class="btn act" data-act="approve" title="Duyệt kết quả vừa báo cáo, cho làm bước tiếp theo">Duyệt, làm tiếp</button>
+    </div>
+    <form id="form">
+      <label class="sr" for="text">Nội dung</label>
+      <textarea id="text" rows="4"></textarea>
+      <div class="send">
+        <label class="now" id="now-row" hidden><input type="checkbox" id="later"> Xếp sau việc đang làm</label>
+        <p id="note" role="status"></p>
+        <button type="button" class="btn quiet" id="mic" data-ico="mic">Nói</button>
+        <button class="btn solid" id="send">Gửi</button>
+      </div>
+    </form>
+    <p class="outside" id="outside" hidden>Session này mở ngoài Orca. Phòng chỉ theo dõi được, muốn giao việc thì vào terminal của nó.</p>
+  </aside>
+  <aside class="talk desk-form" id="hire" hidden aria-label="Tuyển nhân viên">
+    <div class="badge"><div class="who"><h2>Tuyển nhân viên</h2><p class="meta">Mở một session Claude mới trong Orca</p></div><button class="btn quiet" data-close data-ico="close">Đóng</button></div>
+    <form id="hire-form">
+      <label for="h-where">Làm ở dự án</label><select id="h-where"></select>
+      <label for="h-text">Việc đầu tiên</label><textarea id="h-text" rows="5" placeholder="Giao việc gì trước?"></textarea>
+      <div class="send"><p id="h-note" role="status"></p><button class="btn solid" id="h-go">Nhận vào làm</button></div>
+    </form>
+  </aside>
+  <div class="shade" id="shade" hidden></div>
+  <aside class="sheet desk-form" id="settings" hidden aria-label="Cài đặt">
+    <div class="badge"><div class="who"><h2 data-ico="gear">Cài đặt</h2><p class="meta">Đổi là lưu luôn</p></div><button class="btn quiet" data-close data-ico="close">Đóng</button></div>
+    <div class="log sets">
+      <section>
+        <h3 data-ico="office">Văn phòng</h3>
+        <div class="picks" id="s-tone" role="group" aria-label="Tông màu"></div>
+        <div class="picks" id="s-office" role="group" aria-label="Kiểu phòng"></div>
+      </section>
+      <section>
+        <h3 data-ico="boss">Tính cách sếp</h3>
+        <div class="picks" id="s-boss" role="group" aria-label="Tính cách sếp"></div>
+        <label class="opt">Bảng tên sếp <input id="s-boss-name" maxlength="20" placeholder="Sếp" autocomplete="off" spellcheck="false"></label>
+      </section>
+      <section>
+        <h3 data-ico="rules">Nề nếp</h3>
+        <label class="opt">Nhắc lại khi nhân viên chờ quá <select id="s-remind"><option value="0">Không nhắc</option><option value="10">10 phút</option><option value="15">15 phút</option><option value="30">30 phút</option><option value="60">1 giờ</option></select></label>
+        <label class="opt"><input type="checkbox" id="s-antics"> Trò vui: người rảnh đi tám, hoá rắn; người đang làm ra quầy lấy cafe; sếp cằn nhằn, nghĩ trò; làm giấy tờ xong thì ra máy in</label>
+        <label class="opt"><input type="checkbox" id="s-polite"> Nhân viên trả lời kiểu “Dạ sếp”</label>
+      </section>
+      <section class="wide">
+        <h3 data-ico="staff">Nhân viên</h3>
+        <div class="picks" id="s-staff" role="group" aria-label="Kiểu vẽ nhân viên"></div>
+        <div id="s-names"></div>
+      </section>
+    </div>
+  </aside>
+</main>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
