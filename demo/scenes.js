@@ -61,7 +61,15 @@ const type = async text => {
   for (const c of text) { box.value += c; await sleep(c === ' ' ? 70 : 42) }
 }
 const marks = []
-const scene = name => marks.push([name, __now()])
+// phụ đề: tên cảnh hiện 3 giây ở sát đáy, mờ vào và mờ ra 0,25 giây
+const caption = document.documentElement.appendChild(document.createElement('div'))
+Object.assign(caption.style, { position: 'fixed', left: '50%', bottom: '14px', transform: 'translateX(-50%)', zIndex: 9998, pointerEvents: 'none', opacity: 0,
+  padding: '8px 22px', borderRadius: '99px', background: 'var(--ink)', color: 'var(--paper)', font: '24px/1.2 var(--hand)', whiteSpace: 'nowrap' })
+const scene = name => {
+  marks.push([name, __now()])
+  caption.textContent = name
+  tween(3000, k => { if (caption.textContent === name) caption.style.opacity = Math.min(1, k * 12, (1 - k) * 12) })
+}
 const until = async (test, ms = 15000) => {
   for (const end = __now() + ms; !test();) { if (__now() > end) throw new Error('Chờ quá lâu: ' + test); await sleep(50) }
 }
@@ -103,12 +111,12 @@ park()
 await sleep(1500) // hết cảnh mờ dần của cửa sổ rồi mới bắt đầu quay
 __rolling = true
 
-scene('Phòng mở, nhân viên ngồi làm')
+scene('Mỗi agent là một nhân viên')
 await sleep(1000)
 bossSays('mutter')
 await sleep(2200)
 
-scene('Giao việc cho một người')
+scene('Giao việc')
 await click(deskOf(hired.id).querySelector('.seat'), .5, .4)
 await sleep(600)
 await click('#text', .3, .4)

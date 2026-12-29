@@ -2,6 +2,10 @@
 
 Phòng làm việc của các agent AI đang chạy trên máy (Ubuntu GNOME). Mỗi session là một nhân viên, bạn là sếp.
 
+![Sếp xuống tận bàn ra đòn, nhân viên viết xong tài liệu thì đi in](demo/agent-lobby-demo.gif)
+
+Video đầy đủ 58 giây: [demo/agent-lobby-demo.mp4](demo/agent-lobby-demo.mp4).
+
 ```
 ./install.sh            # cài hoặc cập nhật
 ./install.sh --remove   # gỡ
@@ -9,7 +13,7 @@ python3 -m unittest     # test logic
 node test_ui.js         # test hình vẽ, bảng đồ nghề, lời sếp, CSS
 ./voice-setup.sh        # cài bộ nhận giọng nói (tuỳ chọn, xem mục Giọng nói)
 ./snap.py kich-ban.js   # chạy giao diện ngầm với nhân viên giả, chụp ảnh từng bước (xem đầu file)
-demo/record.py          # quay video demo phòng mẫu ra demo/agent-lobby-demo.mp4 (cần ffmpeg, mất khoảng 1 phút)
+demo/record.py          # quay lại video demo và ảnh động trong demo/ (cần ffmpeg, mất hơn 1 phút)
 ```
 
 Cần có: Ubuntu 22.04 GNOME (mới chạy thử trên đúng bản này), các gói `python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.0 gir1.2-ayatanaappindicator3-0.1`, và Orca đã bật CLI
@@ -26,7 +30,8 @@ cp -r harness /tmp/lobbytest && /tmp/lobbytest/up.sh    # bật (khoảng 25 gi�
 ```
 
 Biến môi trường cho `up.sh --restart`: `AGENT_LOBBY_MIC=<nguồn>` chọn nguồn thu, `LOBBY_PICK=<thư mục>` trả thẳng thư mục đó thay cho hộp thoại chọn,
-`LOBBY_ALLOW_ADD=<thư mục>` cho riêng lệnh `orca repo add` của thư mục đó chạy thật (thử xong nhớ gỡ khỏi Orca).
+`LOBBY_ALLOW_ADD=<thư mục>` cho riêng lệnh `orca repo add` của thư mục đó chạy thật (thử xong nhớ gỡ khỏi Orca),
+`LOBBY_ALLOW_LAUNCH=<thư mục>` cho riêng lệnh `orca agent launch` vào thư mục đó chạy thật (mở một session thật, tốn token).
 
 - `agents.py`: đọc `orca agent list` và `~/.claude/sessions`, xếp chỗ, soạn lời sếp. Lời mẫu nằm ở `boss_prompt`, `POLITE`.
 - `agent_lobby.py`: icon, thông báo, cửa sổ, gửi lệnh qua `orca agent send`.
@@ -58,7 +63,8 @@ Biến môi trường cho `up.sh --restart`: `AGENT_LOBBY_MIC=<nguồn>` chọn 
   checkout chính (`id:<repo-id>::<đường dẫn>`). Python chỉ nhận thư mục vừa được chọn trong hộp thoại, trang không tự đưa đường dẫn khác vào được.
   Gỡ một dự án khỏi Orca: `orca project setups` để lấy id, rồi `orca project setup-delete --setup <id>`.
 - Cửa sổ hẹp (ghim nửa màn hình): tường trên tự co bằng các khối `@media` cuối `style.css`. Từ 1188px cửa sổ trời nhỏ dần, từ 1040px ẩn hẳn,
-  từ 899px ẩn đồng hồ. Tường đồ nghề và ba nút góc phải không bao giờ bị cắt (đã đo tới 760px).
+  từ 899px ẩn đồng hồ. Cửa sổ không thu hẹp dưới 740px (`set_size_request` trên WebView): hẹp hơn thì ba nút góc phải bị cắt.
+  Giữ số này nhỏ hơn nửa màn hình, lớn hơn là hết ghim cửa sổ sang nửa màn hình được.
 - Bảng tên sếp: tấm bảng dựng trên bàn sếp (`#boss-name`), chữ lấy từ `bossName` trong Cài đặt, để trống thì ghi "Sếp". Tối đa 20 ký tự; tên dài thì bảng nở sang trái.
 - Quầy nước (`#pantry`): cây nước và máy pha cafe, giữ ô góc phải hàng đầu của sàn, kê sát chân tường ngay dưới đồng hồ. Người đang làm (máy đang chạy việc) thỉnh thoảng rời bàn ra quầy: lấy cafe thì cầm cốc đi, chờ máy rót, bưng về nhấp 6 giây; uống nước thì rót cốc giấy, uống tại chỗ. Quầy mỗi lúc một người; mới nhận việc dưới 30 giây chưa đi; mỗi người cách ít nhất 2 phút mới đi lần nữa. Xong việc, bị sếp gọi hoặc đổi trạng thái giữa chừng thì về bàn ngay. Tắt cùng công tắc "Trò vui".
 - Máy photocopy (`#copier`): giữ ô góc trái hàng đầu của sàn. Người làm việc giấy tờ (spec, mockup, tài liệu) vừa xong thì ra máy in, cầm xấp giấy về bàn, giơ lên báo sếp tới khi sếp xem; máy mỗi lúc một người, người sau chờ tại bàn. Sếp gọi hoặc đổi trạng thái giữa chừng thì về bàn ngay. Tắt cùng công tắc "Trò vui".

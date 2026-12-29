@@ -5,7 +5,8 @@ An toàn: chỉ cho chạy lệnh Orca chỉ-đọc. Mọi lệnh khác (send, l
 (systemctl của nút "Tắt hẳn") bị chặn và ghi vào driver.log, giao diện nhận về như đã thành công.
 
 Thử tuyển vào thư mục mới: LOBBY_PICK=<thư mục> trả thẳng thư mục đó thay cho hộp thoại chọn của máy;
-LOBBY_ALLOW_ADD=<thư mục> cho đúng lệnh `orca repo add` của thư mục đó chạy thật (thử xong nhớ gỡ khỏi Orca).
+LOBBY_ALLOW_ADD=<thư mục> cho đúng lệnh `orca repo add` của thư mục đó chạy thật (thử xong nhớ gỡ khỏi Orca);
+LOBBY_ALLOW_LAUNCH=<thư mục> cho đúng lệnh `orca agent launch` vào thư mục đó chạy thật: mở một session thật, tốn token.
 """
 import json
 import os
@@ -34,11 +35,12 @@ def write(text):
 _run_json = L.run_json
 
 
-PICK, ALLOW_ADD = os.environ.get('LOBBY_PICK'), os.environ.get('LOBBY_ALLOW_ADD')
+PICK, ALLOW_ADD, ALLOW_LAUNCH = (os.environ.get(k) for k in ('LOBBY_PICK', 'LOBBY_ALLOW_ADD', 'LOBBY_ALLOW_LAUNCH'))
 
 
 def run_json(argv, done):
-    if tuple(argv[1:3]) in READ_ONLY or (ALLOW_ADD and argv[1:4] == ['repo', 'add', f'--path={ALLOW_ADD}']):
+    launch = ALLOW_LAUNCH and argv[1:3] == ['agent', 'launch'] and argv[argv.index('--worktree') + 1].endswith(f'::{ALLOW_LAUNCH}')
+    if tuple(argv[1:3]) in READ_ONLY or launch or (ALLOW_ADD and argv[1:4] == ['repo', 'add', f'--path={ALLOW_ADD}']):
         return _run_json(argv, done)
     log('BLOCKED orca', json.dumps(argv[1:], ensure_ascii=False))
     done({}, None)

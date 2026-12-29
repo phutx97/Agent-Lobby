@@ -141,6 +141,9 @@ class Lobby(Gtk.Application):
         manager.connect('script-message-received::lobby', self.on_message)
         self.ready = False
         self.web = WebKit2.WebView.new_with_user_content_manager(manager)
+        # Hẹp hơn 740 thì ba nút góc phải bị cắt. Đặt trên WebView: đặt trên cửa sổ thì tính cả viền bóng.
+        # Giữ số này nhỏ hơn nửa màn hình, lớn hơn là hết ghim cửa sổ sang nửa màn hình được.
+        self.web.set_size_request(740, -1)
         self.web.connect('decide-policy', self.on_policy)
         self.web.connect('context-menu', lambda *_: True)
         self.web.load_uri(GLib.filename_to_uri(f'{ROOT}/ui/index.html'))

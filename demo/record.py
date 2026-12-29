@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Quay video demo phòng mẫu (nhân viên giả, 6 cảnh trong scenes.js). Chạy ngầm, không cần Orca, không gửi gì tới agent thật.
+"""Quay video demo phòng mẫu (nhân viên giả, 6 cảnh trong scenes.js) và cắt cảnh 3, 4 thành ảnh động .gif cạnh nó. Chạy ngầm, không cần Orca, không gửi gì tới agent thật.
 
     demo/record.py [--src <thư mục app>] [--out <file.mp4>] [--fps 30]
 
@@ -48,7 +48,7 @@ part = opt.out + '.part.mp4'
 ffmpeg = subprocess.Popen(
     ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', str(opt.fps), '-i', '-',
      '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', part], stdin=subprocess.PIPE)
-frames, code, began = 0, 1, time.time()
+frames, code, began, marks = 0, 1, time.time(), []
 
 
 def js(body, then):
@@ -83,9 +83,9 @@ def stepped(state):
     if state['errors']:
         return stop('LỖI TRANG: ' + '; '.join(state['errors']))
     if state.get('end'):
-        start = state['end'][0][1]
-        for i, (name, at) in enumerate(state['end'], 1):
-            print(f'cảnh {i}  {(at - start) / 1000:5.1f}s  {name}')
+        marks.extend((name, (at - state['end'][0][1]) / 1000) for name, at in state['end'])
+        for i, (name, at) in enumerate(marks, 1):
+            print(f'cảnh {i}  {at:5.1f}s  {name}')
         quiet = {'ready', 'read', 'open', 'close', 'models', 'projects'}
         print('lệnh trang gửi về (đã giữ lại):', json.dumps([m for m in state['sent'] if m['cmd'] not in quiet], ensure_ascii=False))
         return stop()
@@ -120,4 +120,8 @@ Gtk.main()
 if code == 0:
     print(f'{opt.out}: {frames} khung, {frames / opt.fps:.1f} giây, {opt.fps} hình/giây, '
           f'{os.path.getsize(opt.out) / 1e6:.1f} MB, quay mất {time.time() - began:.0f} giây')
+    gif, start, end = os.path.splitext(opt.out)[0] + '.gif', marks[2][1], marks[4][1]  # từ đầu cảnh 3 tới đầu cảnh 5
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', str(start), '-t', str(end - start), '-i', opt.out, '-filter_complex',
+                    'fps=12.5,scale=620:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none', '-loop', '0', gif], check=True)
+    print(f'{gif}: {end - start:.1f} giây, {os.path.getsize(gif) / 1e6:.1f} MB')
 sys.exit(code)

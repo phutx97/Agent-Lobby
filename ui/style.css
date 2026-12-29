@@ -310,7 +310,7 @@ main { flex: 1; display: flex; min-height: 0; }
 .boss-hit .leg { animation: none; }
 .boss.out .sitter { display: none; }
 #boss-say, .boss-words { position: absolute; padding: 5px 12px; font: 17px/1.2 var(--hand); background: var(--paper); border: 2.5px solid var(--ink); border-radius: 14px 12px 15px 11px; animation: grab .25s ease-out; pointer-events: none; }
-#boss-say { left: calc(100% + 14px); top: 92px; width: 196px; }
+#boss-say { left: calc(100% + 14px); top: 88px; width: 196px; }
 #boss-say::after { content: ''; position: absolute; left: -8px; top: 13px; width: 11px; height: 11px; background: inherit; border: solid var(--ink); border-width: 0 0 2.5px 2.5px; transform: rotate(45deg); }
 #boss-say.loud { color: #fff; background: var(--brick); animation: hum .1s linear 14; }
 /* sếp đang tưởng tượng: bong bóng suy nghĩ, đuôi là hai bọt tròn nổi về phía đầu sếp, kèm hình món đồ đang nghĩ tới */
@@ -500,7 +500,7 @@ textarea::placeholder { color: #766a5d; }
 
 @media (max-width: 1500px) { .plant { display: none; } }
 @media (max-width: 1400px) { .shelf { display: none; } }
-@media (max-width: 900px) { .window { display: none; } .talk { width: 100%; } main:has(.talk:not([hidden])) .floor { display: none; } }
+@media (max-width: 900px) { .talk { width: 100%; } main:has(.talk:not([hidden])) .floor { display: none; } }
 /* Tường tự co, tường đồ nghề và ba nút không bao giờ bị cắt: trước hết cửa sổ trời nhỏ dần rồi ẩn, sau đó tới đồng hồ. */
 @media (max-width: 1188px) { .wall { gap: 14px; padding: 0 14px; } .window { height: min(138px, calc((100vw - 912px) * .65)); } }
 @media (max-width: 1040px) { .window { display: none; } }
