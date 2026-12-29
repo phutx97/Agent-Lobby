@@ -501,4 +501,19 @@ textarea::placeholder { color: #766a5d; }
 @media (max-width: 1500px) { .plant { display: none; } }
 @media (max-width: 1400px) { .shelf { display: none; } }
 @media (max-width: 900px) { .window { display: none; } .talk { width: 100%; } main:has(.talk:not([hidden])) .floor { display: none; } }
+/* Tường tự co, tường đồ nghề và ba nút không bao giờ bị cắt: trước hết cửa sổ trời nhỏ dần rồi ẩn, sau đó tới đồng hồ. */
+@media (max-width: 1188px) { .wall { gap: 14px; padding: 0 14px; } .window { height: min(138px, calc((100vw - 912px) * .65)); } }
+@media (max-width: 1040px) { .window { display: none; } }
+/* Mất đồng hồ thì bên phải không còn chỗ cho lời sếp: bong bóng sang trái, tạm che bảng, đuôi quay về phía sếp. */
+@media (max-width: 899px) {
+  .wall { gap: 12px; padding: 0 12px; }
+  .board { min-width: 170px; padding: 9px 13px; }
+  .corner { width: auto; grid-template-columns: auto; }
+  .corner time { display: none; }
+  .corner #hide { grid-area: 1 / 1; }
+  #boss-say { left: auto; right: calc(100% + 10px); }
+  #boss-say::after { left: auto; right: -8px; transform: rotate(225deg); }
+  #boss-say.dream::before, #boss-say.dream::after { left: auto; right: -15px; }
+  #boss-say.dream::before { right: -26px; }
+}
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }

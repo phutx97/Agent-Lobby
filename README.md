@@ -56,7 +56,8 @@ Biến môi trường cho `up.sh --restart`: `AGENT_LOBBY_MIC=<nguồn>` chọn 
   Tới lúc bấm "Nhận vào làm" app mới đưa thư mục vào Orca (`orca repo add --path … --kind git|folder`, có `.git` thì là git) rồi mở agent ở
   checkout chính (`id:<repo-id>::<đường dẫn>`). Python chỉ nhận thư mục vừa được chọn trong hộp thoại, trang không tự đưa đường dẫn khác vào được.
   Gỡ một dự án khỏi Orca: `orca project setups` để lấy id, rồi `orca project setup-delete --setup <id>`.
-- Cửa sổ: trang rộng tối thiểu 1190px (`set_size_request` trên WebView), hẹp hơn thì đồng hồ và ba nút trên tường bị cắt.
+- Cửa sổ hẹp (ghim nửa màn hình): tường trên tự co bằng các khối `@media` cuối `style.css`. Từ 1188px cửa sổ trời nhỏ dần, từ 1040px ẩn hẳn,
+  từ 899px ẩn đồng hồ. Tường đồ nghề và ba nút góc phải không bao giờ bị cắt (đã đo tới 760px).
 - Bảng tên sếp: tấm bảng dựng trên bàn sếp (`#boss-name`), chữ lấy từ `bossName` trong Cài đặt, để trống thì ghi "Sếp". Tối đa 20 ký tự; tên dài thì bảng nở sang trái.
 - Quầy nước (`#pantry`): cây nước và máy pha cafe, giữ ô góc phải hàng đầu của sàn, kê sát chân tường ngay dưới đồng hồ. Người đang làm (máy đang chạy việc) thỉnh thoảng rời bàn ra quầy: lấy cafe thì cầm cốc đi, chờ máy rót, bưng về nhấp 6 giây; uống nước thì rót cốc giấy, uống tại chỗ. Quầy mỗi lúc một người; mới nhận việc dưới 30 giây chưa đi; mỗi người cách ít nhất 2 phút mới đi lần nữa. Xong việc, bị sếp gọi hoặc đổi trạng thái giữa chừng thì về bàn ngay. Tắt cùng công tắc "Trò vui".
 - Máy photocopy (`#copier`): giữ ô góc trái hàng đầu của sàn. Người làm việc giấy tờ (spec, mockup, tài liệu) vừa xong thì ra máy in, cầm xấp giấy về bàn, giơ lên báo sếp tới khi sếp xem; máy mỗi lúc một người, người sau chờ tại bàn. Sếp gọi hoặc đổi trạng thái giữa chừng thì về bàn ngay. Tắt cùng công tắc "Trò vui".
@@ -65,6 +66,7 @@ Biến môi trường cho `up.sh --restart`: `AGENT_LOBBY_MIC=<nguồn>` chọn 
 - Cửa sổ (`#window`): cảnh = buổi × mùa × trời, tính thẳng từ giờ máy (`sceneAt` trong `app.js`), không lưu gì. Mỗi giờ là một ngày gồm 6 buổi, 10 phút một buổi (bình minh, sáng, trưa, chiều, hoàng hôn, đêm); mỗi giờ một mùa (xuân, hạ, thu, đông nối nhau); cứ 5 phút trời đổi một kiểu (nắng, mây, mưa, gió, bão, tuyết) theo kịch bản 12 nhịp của mùa đó (`SKIES` trong `art.js`). Mùa đông bão thành bão tuyết. Đổi nhịp: sửa `PHASE_MIN`, `SKY_MIN`.
 - Sếp tưởng tượng: lúc ngồi không, sếp thỉnh thoảng hiện bong bóng suy nghĩ nhắm một người đang rảnh (nhóm lời `dream`) hoặc đang làm (`plot`), kèm hình món đồ. Mỗi tính cách một bộ câu, món phải nằm trên tường của chính sếp đó. Chỉ là nghĩ: không ra đòn, không gửi gì tới agent. Tắt cùng công tắc "Trò vui".
 - Cài đặt: tấm trượt từ phải, phủ 94% cửa sổ (`.sheet`), có nền mờ; nằm đè lên trên nên không dồn bố cục văn phòng. Bấm "Đổi chỗ" thì tấm tự cất, lời nhắc nổi trên đầu sàn, chọn ghế xong tấm mở lại.
+- Xếp theo dự án: nút trong Cài đặt, mục Nhân viên. Bấm một lần là người cùng dự án ngồi các ghế liền nhau (`Staff.arrange`): dự án đông ngồi trước, bằng nhau thì theo tên, người không có dự án ngồi cuối. Không tự xếp về sau: người mới vẫn vào ghế trống đầu tiên, vẫn đổi chỗ tay được.
 - Icon: nút và tiêu đề ghi `data-ico="tên"` trong `index.html`, hình lấy từ `ICON` trong `art.js`.
 
 Session mở ngoài Orca chỉ xem được trạng thái. Font Patrick Hand theo giấy phép OFL (`ui/fonts/OFL.txt`).

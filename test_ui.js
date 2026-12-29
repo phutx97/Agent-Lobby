@@ -190,6 +190,10 @@ for (const [old, want] of [['', 'chào'], ['dạ', 'dạ chào'], ['dạ ', 'd�
 // đi tám phải đủ hai người rảnh: không còn nhánh đi một mình
 assert(/free\.length < 2\) return/.test(app), 'idleLife: đi tám phải đủ hai người rảnh')
 
+// xếp theo dự án: nút trong Cài đặt, thoát chế độ đổi chỗ tay rồi mới gửi lệnh
+assert(/<button type="button"[^>]* id="s-arrange"[^>]*>Xếp theo dự án<\/button>/.test(html.slice(html.indexOf('id="settings"'))), 'Cài đặt thiếu nút "Xếp theo dự án"')
+assert(/\$\('s-arrange'\)\.onclick = \(\) => \{\n  if \(moving\) pickSeat\(moving\)\n  post\(\{ cmd: 'arrange' \}\)\n  openForm\(null\)[^\n]*\n\}/.test(app), 'app.js: nút xếp phải thoát đổi chỗ tay, gửi lệnh arrange rồi cất Cài đặt')
+
 for (const tone of choice('tone')) assert(css.includes(`[data-tone=${tone}]`), `thiếu tông màu ${tone}`)
 for (const office of choice('office')) assert(css.includes(`[data-office=${office}]`), `thiếu kiểu phòng ${office}`)
 

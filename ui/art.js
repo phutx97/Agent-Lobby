@@ -321,7 +321,8 @@ const ICON = Object.fromEntries(Object.entries({
   mic: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/>',
   boss: '<path d="M6 16V6h12v10M3 16h18M6 12h12"/>',
   staff: '<circle cx="12" cy="7.500" r="3.400"/><path d="M5 20q0-7 7-7t7 7"/>',
-  rules: '<path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21.500h4"/>'
+  rules: '<path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21.500h4"/>',
+  cluster: '<path d="M3 4.500h12v6H3zM9 4.500v6M9 13.500h12v6H9zM15 13.500v6"/>'
 }).map(([name, d]) => [name, `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`]))
 
 /* Đồng hồ treo tường, khung 100x100. Kim vẽ sẵn chỉ số 12; app.js xoay từng kim quanh tâm (50, 50) theo giờ máy. */

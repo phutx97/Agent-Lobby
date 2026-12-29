@@ -751,8 +751,10 @@ function renderMic() {
 
 window.lobby = {
   render(state) {
-    const was = new Map(agents.map(a => [a.id, moodOf(a)]))
+    const was = new Map(agents.map(a => [a.id, moodOf(a)])), sat = new Map(agents.map(a => [a.id, a.seat]))
     agents = state.agents
+    // có người đổi ghế thì đường về đã đo hết đúng: cho mọi người về chỗ
+    if (agents.some(a => sat.has(a.id) && sat.get(a.id) !== a.seat)) [...outings.keys()].forEach(stopOuting)
     // chỉ người vừa xong ngay trước mắt mới đi in; xong sẵn từ trước khi mở phòng thì thôi
     for (const a of agents) if (was.has(a.id) && was.get(a.id) !== 'done' && moodOf(a) === 'done' && paperwork(a)) printQueue.push(a.id)
     minSeats = state.minSeats
@@ -1002,6 +1004,11 @@ $('s-antics').onchange = e => { save({ antics: e.target.checked }); if (!e.targe
 document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => openForm(null) })
 $('shade').onclick = () => $('settings').hidden ? lobby.select(null) : openForm(null)
 $('s-move-stop').onclick = () => pickSeat(moving)
+$('s-arrange').onclick = () => {
+  if (moving) pickSeat(moving)
+  post({ cmd: 'arrange' })
+  openForm(null) // tấm Cài đặt phủ gần kín sàn: cất đi cho sếp thấy phòng vừa xếp
+}
 for (const n of document.querySelectorAll('[data-ico]')) n.insertAdjacentHTML('afterbegin', ICON[n.dataset.ico])
 $('hire-form').onsubmit = e => {
   e.preventDefault()

@@ -6,6 +6,7 @@ import os
 import re
 import sqlite3
 import time
+from collections import Counter
 from datetime import datetime
 
 HOME = os.path.expanduser('~')
@@ -303,6 +304,22 @@ class Staff:
             if other['seat'] == seat:
                 other['seat'] = d['seat']
         d['seat'] = seat
+        self.save()
+        return True
+
+    def arrange(self, agents):
+        """Xếp người cùng dự án ngồi liền nhau, dự án đông ngồi trước, người không có dự án ngồi cuối. Trả về True nếu có ai đổi ghế."""
+        team = sorted((aid for aid in agents if aid in self.desks), key=lambda aid: self.desks[aid]['seat'])
+        size = Counter(agents[aid]['project'] for aid in team)
+
+        def rank(aid):
+            p = agents[aid]['project']
+            return (0, -size[p], p.casefold(), p) if p else (1,)
+        team.sort(key=rank)  # sort giữ thứ tự ghế cũ trong từng nhóm
+        if all(self.desks[aid]['seat'] == i for i, aid in enumerate(team)):
+            return False
+        for i, aid in enumerate(team):
+            self.desks[aid]['seat'] = i
         self.save()
         return True
 

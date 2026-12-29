@@ -178,6 +178,49 @@ class StaffTest(unittest.TestCase):
         _, later = self.tick(a='working', b='working', c='working')
         self.assertEqual((later['a']['seat'], later['b']['seat'], later['c']['seat']), (sb, 7, sa))
 
+    def seat_by_project(self, *projects):
+        """Mỗi dự án một người, ngồi ghế 0, 1, 2… theo đúng thứ tự đưa vào; id là p0, p1, p2…"""
+        agents = {f'p{i}': {'state': 'done', 'startedAt': i + 1, 'project': p} for i, p in enumerate(projects)}
+        self.staff.update(agents)
+        return agents
+
+    def order(self):
+        """Id theo thứ tự ghế; ghế phải liền nhau từ 0."""
+        desks = self.staff.desks
+        self.assertEqual(sorted(d['seat'] for d in desks.values()), list(range(len(desks))))
+        return sorted(desks, key=lambda aid: desks[aid]['seat'])
+
+    def test_arrange_groups_projects_biggest_first_and_keeps_order_inside(self):
+        agents = self.seat_by_project('kho ảnh', 'đặt bàn', 'kho ảnh', 'đặt bàn', 'đặt bàn')
+        self.staff.move('p4', 1)  # p4 đổi chỗ với p1: trong nhóm đặt bàn giờ là p4, p3, p1
+        self.staff.desks['p0'].update(unread=True, since=5)
+        before = {aid: {k: v for k, v in d.items() if k != 'seat'} for aid, d in self.staff.desks.items()}
+        self.assertTrue(self.staff.arrange(agents))
+        self.assertEqual(self.order(), ['p4', 'p3', 'p1', 'p0', 'p2'])
+        self.assertEqual({aid: {k: v for k, v in d.items() if k != 'seat'} for aid, d in self.staff.desks.items()}, before)
+        self.assertEqual(ag.Staff(self.path).desks, self.staff.desks)  # tắt mở app vẫn nhớ
+
+    def test_arrange_breaks_ties_by_project_name(self):
+        agents = self.seat_by_project('Thẻ', 'kho', 'thẻ', 'Kho', 'Thẻ', 'kho', 'thẻ', 'Kho', 'An')
+        self.assertTrue(self.staff.arrange(agents))
+        # chỉ khác hoa thường vẫn là hai dự án, không được ngồi xen kẽ
+        self.assertEqual(self.order(), ['p3', 'p7', 'p1', 'p5', 'p0', 'p4', 'p2', 'p6', 'p8'])
+
+    def test_arrange_puts_people_without_project_last(self):
+        agents = self.seat_by_project('', 'kho ảnh', '', '', 'đặt bàn')
+        self.assertTrue(self.staff.arrange(agents))
+        self.assertEqual(self.order(), ['p1', 'p4', 'p0', 'p2', 'p3'])
+
+    def test_arrange_closes_gaps_and_does_nothing_when_already_grouped(self):
+        self.assertFalse(self.staff.arrange({}))
+        agents = self.seat_by_project('kho ảnh', 'kho ảnh', 'đặt bàn')
+        before = json.dumps(self.staff.desks)
+        self.assertFalse(self.staff.arrange(agents))
+        self.assertEqual(json.dumps(self.staff.desks), before)
+        self.staff.move('p2', 7)
+        self.assertTrue(self.staff.arrange(agents))
+        self.assertEqual(self.order(), ['p0', 'p1', 'p2'])
+
     def test_custom_look_stays_in_range_and_keeps_name(self):
         _, first = self.tick(a='working')
         self.staff.names = {'a': {'person': len(ag.PEOPLE) + 3}}

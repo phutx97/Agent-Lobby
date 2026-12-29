@@ -146,7 +146,6 @@ class Lobby(Gtk.Application):
         self.web.load_uri(GLib.filename_to_uri(f'{ROOT}/ui/index.html'))
         self.win = Gtk.ApplicationWindow(application=self, title='Agent Lobby', icon_name=APP_ID)
         self.win.set_default_size(1240, 920)
-        self.web.set_size_request(1190, -1)  # trang hẹp hơn thì đồng hồ và ba nút trên tường bị cắt
         self.win.add(self.web)
         self.win.connect('delete-event', lambda *_: self.hide_room() or True)
         self.win.connect('notify::is-active', self.on_focus)
@@ -316,6 +315,11 @@ class Lobby(Gtk.Application):
 
     def cmd_seat(self, id, seat):
         if self.staff.move(id, seat):
+            self.staff.update(self.agents)
+            self.push()
+
+    def cmd_arrange(self):
+        if self.staff.arrange(self.agents):
             self.staff.update(self.agents)
             self.push()
 
