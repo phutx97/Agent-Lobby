@@ -9,6 +9,7 @@ python3 -m unittest     # test logic
 node test_ui.js         # test hình vẽ, bảng đồ nghề, lời sếp, CSS
 ./voice-setup.sh        # cài bộ nhận giọng nói (tuỳ chọn, xem mục Giọng nói)
 ./snap.py kich-ban.js   # chạy giao diện ngầm với nhân viên giả, chụp ảnh từng bước (xem đầu file)
+demo/record.py          # quay video demo phòng mẫu ra demo/agent-lobby-demo.mp4 (cần ffmpeg, mất khoảng 1 phút)
 ```
 
 Cần có: Ubuntu 22.04 GNOME (mới chạy thử trên đúng bản này), các gói `python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.0 gir1.2-ayatanaappindicator3-0.1`, và Orca đã bật CLI
